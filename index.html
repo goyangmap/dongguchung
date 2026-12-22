@@ -18,6 +18,8 @@ li button{width:100%;min-height:44px;border:1px solid #c9d1dc;border-radius:10px
 .pin{width:32px;height:32px;border-radius:50%;background:#b42318;color:#fff;border:3px solid #fff;box-shadow:0 2px 6px #0006;display:flex;align-items:center;justify-content:center;font-weight:700}
 .pin.office{width:44px;height:44px;background:#14233b;font-size:13px}
 .leaflet-tooltip.name{font-size:12px;font-weight:700;color:#14233b;padding:3px 7px}
+.me{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e844}
+#locate{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fff;color:#1a73e8;font:inherit;font-weight:700;box-shadow:0 2px 8px #0005;cursor:pointer}
 .pop{min-width:200px}
 .pop h2{margin:0 0 2px;font-size:15px}
 .pop .addr{margin:0 0 8px;font-size:12px;color:#556}
@@ -111,6 +113,45 @@ PLACES.forEach((place, i) => {
   document.getElementById("list").appendChild(li);
 });
 map.fitBounds(bounds, { padding: [40, 40] });
+
+// 내 위치 (GPS): 버튼을 누르면 위치 권한을 묻고, 이동하면 점도 따라 움직입니다
+let me, ring, watchId = null, centered = false, button;
+const control = L.control({ position: "topright" });
+control.onAdd = () => {
+  button = L.DomUtil.create("button");
+  button.type = "button"; button.id = "locate"; button.textContent = "◎ 내 위치";
+  L.DomEvent.disableClickPropagation(button);
+  button.onclick = () => {
+    if (!navigator.geolocation) return alert("이 브라우저는 위치 기능을 지원하지 않습니다.");
+    if (me) { map.setView(me.getLatLng(), 16); return; }
+    if (watchId !== null) return;
+    button.textContent = "위치 찾는 중…";
+    watchId = navigator.geolocation.watchPosition(showMe, locateError,
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+  };
+  return button;
+};
+control.addTo(map);
+
+function showMe(pos) {
+  const at = [pos.coords.latitude, pos.coords.longitude];
+  if (!me) {
+    ring = L.circle(at, { radius: pos.coords.accuracy, weight: 1, color: "#1a73e8", fillOpacity: .1, interactive: false }).addTo(map);
+    me = L.marker(at, { icon: L.divIcon({ className: "", html: '<div class="me"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }), title: "내 위치", zIndexOffset: 1000 })
+      .addTo(map).bindTooltip("내 위치", { permanent: true, direction: "bottom", offset: [0, 12], className: "name" });
+  }
+  me.setLatLng(at); ring.setLatLng(at).setRadius(pos.coords.accuracy);
+  button.textContent = "◎ 내 위치";
+  if (!centered) { centered = true; map.fitBounds(bounds.concat([at]), { padding: [40, 40], maxZoom: 16 }); }
+}
+
+function locateError(err) {
+  if (err.code !== 1 && me) return; // 잠깐 신호가 끊긴 경우는 마지막 위치를 유지
+  navigator.geolocation.clearWatch(watchId); watchId = null;
+  button.textContent = "◎ 내 위치";
+  alert(err.code === 1 ? "위치 권한이 꺼져 있습니다. 휴대폰과 브라우저 설정에서 위치를 허용해 주세요."
+                       : "위치를 찾지 못했습니다. 잠시 뒤 다시 눌러 주세요.");
+}
 </script>
 </body>
 </html>
