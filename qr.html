@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안내용 QR 인쇄</title>
+<style>
+body{margin:0;padding:32px 16px;text-align:center;font-family:system-ui,"Malgun Gothic",sans-serif;color:#14233b}
+#qr{display:inline-block;padding:20px;background:#fff}
+#qr img,#qr canvas{max-width:100%;height:auto}
+p{word-break:break-all}
+button{min-height:44px;padding:0 24px;font-size:16px}
+@media print{button,small{display:none}}
+</style>
+</head>
+<body>
+<h1>일산동구청 주변 길안내</h1>
+<p>휴대폰 카메라로 QR을 비춰 주세요.</p>
+<div id="qr"></div>
+<p><small id="url"></small></p>
+<button type="button" onclick="print()">인쇄하기</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const target = new URL("./", location.href).href;
+document.getElementById("url").textContent = target;
+new QRCode(document.getElementById("qr"), { text: target, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M });
+</script>
+</body>
+</html>
