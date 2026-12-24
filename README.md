@@ -5,7 +5,8 @@
 2. `Add file → Upload files`로 `index.html`, `qr.html`, `README.md`를 올리고 Commit 합니다.
 3. `Settings → Pages → Branch: main / (root) → Save`
 4. 잠시 뒤 `https://내아이디.github.io/minwon-map/` 에서 지도가 열립니다.
-5. `https://내아이디.github.io/minwon-map/qr.html` 을 열면 QR이 나옵니다. 인쇄해서 사용하세요.
+5. `https://내아이디.github.io/minwon-map/qr.html` 을 열면 QR이 나옵니다. 초록색 확인 문구가 뜨면 인쇄해서 사용하세요.
+   - 내 컴퓨터에서 `qr.html`을 바로 열었다면 4번의 지도 주소를 입력칸에 넣으세요.
 
 ## 배포 전 확인
 - 안드로이드, 아이폰에서 QR 촬영과 장소별 네이버·카카오 버튼을 눌러 봅니다.
